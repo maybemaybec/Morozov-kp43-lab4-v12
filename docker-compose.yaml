@@ -1,0 +1,82 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Lab4.Api/Dockerfile
+    depends_on:
+      - rabbitmq
+    ports:
+      - "8080:8080"
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: guest
+      RabbitMq__Password: guest
+      RabbitMq__VirtualHost: /
+      Api__BaseUrl: http://localhost:8080
+
+  worker-log-debug:
+    build:
+      context: .
+      dockerfile: src/Lab4.Worker/Dockerfile
+    depends_on:
+      - rabbitmq
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: guest
+      RabbitMq__Password: guest
+      RabbitMq__VirtualHost: /
+      Worker__QueueName: task1.log_debug
+
+  worker-log-info:
+    build:
+      context: .
+      dockerfile: src/Lab4.Worker/Dockerfile
+    depends_on:
+      - rabbitmq
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: guest
+      RabbitMq__Password: guest
+      RabbitMq__VirtualHost: /
+      Worker__QueueName: task1.log_info
+
+  worker-log-warning:
+    build:
+      context: .
+      dockerfile: src/Lab4.Worker/Dockerfile
+    depends_on:
+      - rabbitmq
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: guest
+      RabbitMq__Password: guest
+      RabbitMq__VirtualHost: /
+      Worker__QueueName: task1.log_warning
+
+  worker-log-error:
+    build:
+      context: .
+      dockerfile: src/Lab4.Worker/Dockerfile
+    depends_on:
+      - rabbitmq
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: guest
+      RabbitMq__Password: guest
+      RabbitMq__VirtualHost: /
+      Worker__QueueName: task1.log_error
+
